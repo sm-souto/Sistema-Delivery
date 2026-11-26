@@ -1,4 +1,5 @@
 import os
+import socket
 import flet as ft
 
 from controllers.auth_controller import AuthController
@@ -225,6 +226,17 @@ def main(page: ft.Page) -> None:
     abrir_tela_login()
 
 
+def _resolve_port(default_port: int = 8080) -> int:
+    env_port = os.environ.get("PORT", "").strip()
+    if env_port:
+        return int(env_port)
+    for candidate in range(default_port, default_port + 20):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            if sock.connect_ex(("127.0.0.1", candidate)) != 0:
+                return candidate
+    return default_port
+
+
 if __name__ == "__main__":
-    porta = int(os.environ.get("PORT", 8080))
+    porta = _resolve_port(8080)
     ft.run(main, view=ft.AppView.WEB_BROWSER, host="0.0.0.0", port=porta)
