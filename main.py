@@ -22,6 +22,9 @@ def main(page: ft.Page) -> None:
     page.title = "SaborExpress Delivery"
     page.bgcolor = ft.Colors.GREY_100
     page.padding = 0
+    # Forca o tema claro: no modo escuro do Windows os textos sem cor definida
+    # ficavam claros (quase invisiveis) sobre os cards brancos.
+    page.theme_mode = ft.ThemeMode.LIGHT
     page.theme = ft.Theme(
         color_scheme_seed=ft.Colors.DEEP_ORANGE,
         use_material3=True,

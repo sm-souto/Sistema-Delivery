@@ -66,7 +66,7 @@ def build_admin_view(
                         spacing=0,
                         controls=[
                             ft.Text(value, size=16, weight=ft.FontWeight.BOLD),
-                            ft.Text(label, size=11, color=ft.Colors.GREY_600),
+                            ft.Text(label, size=11, color=ft.Colors.GREY_800),
                         ],
                     ),
                 ],
@@ -351,7 +351,7 @@ def build_admin_view(
                                             ),
                                             ft.Text(
                                                 f"{format_brl(p.preco)} • {'Disponível' if p.disponivel else 'Indisponível'}",
-                                                color=ft.Colors.GREY_700,
+                                                color=ft.Colors.GREY_800,
                                                 size=13,
                                             ),
                                         ],
@@ -382,7 +382,7 @@ def build_admin_view(
             )
 
         if not prod_cards:
-            prod_cards.append(ft.Text("Nenhum produto cadastrado ainda.", color=ft.Colors.GREY_600))
+            prod_cards.append(ft.Text("Nenhum produto cadastrado ainda.", color=ft.Colors.GREY_800))
 
         section_content.controls = [
             flat_card(padding=16, radius=12, content=ft.Column(spacing=10, controls=form_controls)),
@@ -500,7 +500,7 @@ def build_admin_view(
                                     ft.Text(c.nome, weight=ft.FontWeight.BOLD, size=15),
                                     ft.Text(
                                         c.descricao or "Sem descrição.",
-                                        color=ft.Colors.GREY_600,
+                                        color=ft.Colors.GREY_800,
                                         size=13,
                                     ),
                                 ],
@@ -529,7 +529,7 @@ def build_admin_view(
             )
 
         if not cat_cards:
-            cat_cards.append(ft.Text("Nenhuma categoria cadastrada ainda.", color=ft.Colors.GREY_600))
+            cat_cards.append(ft.Text("Nenhuma categoria cadastrada ainda.", color=ft.Colors.GREY_800))
 
         section_content.controls = [
             flat_card(
@@ -639,12 +639,12 @@ def build_admin_view(
                                     ft.Text(
                                         f"{format_timestamp(o.criado_em)} • {format_brl(o.total)}",
                                         size=13,
-                                        color=ft.Colors.GREY_700,
+                                        color=ft.Colors.GREY_800,
                                     ),
                                     ft.Text(
                                         f"Endereço: {o.endereco_entrega}",
                                         size=12,
-                                        color=ft.Colors.GREY_600,
+                                        color=ft.Colors.GREY_800,
                                     ),
                                 ],
                             ),
@@ -668,7 +668,7 @@ def build_admin_view(
             )
 
         if not order_cards:
-            order_cards.append(ft.Text("Nenhum pedido encontrado.", color=ft.Colors.GREY_600))
+            order_cards.append(ft.Text("Nenhum pedido encontrado.", color=ft.Colors.GREY_800))
 
         section_content.controls = [
             ft.Text("Gerenciar Status dos Pedidos", size=17, weight=ft.FontWeight.BOLD),
@@ -713,7 +713,7 @@ def build_admin_view(
                     spacing=12,
                     controls=[
                         ft.Text("Dados do Meu Perfil", size=17, weight=ft.FontWeight.BOLD),
-                        ft.Text(f"E-mail da conta: {user.email}", color=ft.Colors.GREY_700),
+                        ft.Text(f"E-mail da conta: {user.email}", color=ft.Colors.GREY_800),
                         p_nome,
                         p_tel,
                         p_end,

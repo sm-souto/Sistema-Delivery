@@ -78,7 +78,7 @@ def build_tracking_view(
                             ),
                             ft.Text(
                                 "Escolha itens no cardápio e finalize no carrinho para acompanhar aqui.",
-                                color=ft.Colors.GREY_600,
+                                color=ft.Colors.GREY_800,
                                 text_align=ft.TextAlign.CENTER,
                             ),
                         ],
@@ -182,7 +182,7 @@ def build_tracking_view(
                                         ft.Text(
                                             format_timestamp(order.criado_em),
                                             size=12,
-                                            color=ft.Colors.GREY_600,
+                                            color=ft.Colors.GREY_800,
                                         ),
                                     ],
                                 ),
@@ -198,7 +198,7 @@ def build_tracking_view(
                         ft.Text(
                             f"Observações: {order.observacoes}",
                             size=12,
-                            color=ft.Colors.GREY_600,
+                            color=ft.Colors.GREY_800,
                             visible=bool(order.observacoes),
                         ),
                         ft.Divider(height=6),
@@ -243,7 +243,7 @@ def build_tracking_view(
                             ft.Text(
                                 "Acompanhe o andamento das suas entregas em tempo real.",
                                 size=13,
-                                color=ft.Colors.GREY_600,
+                                color=ft.Colors.GREY_800,
                             ),
                         ],
                     ),

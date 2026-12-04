@@ -92,7 +92,7 @@ def build_cart_view(
                         ft.Text("Seu carrinho está vazio", size=18, weight=ft.FontWeight.BOLD),
                         ft.Text(
                             "Adicione itens do cardápio para fazer seu pedido.",
-                            color=ft.Colors.GREY_600,
+                            color=ft.Colors.GREY_800,
                         ),
                         ft.Button(
                             content="Ver Cardápio",
@@ -183,7 +183,7 @@ def build_cart_view(
                                         ft.Text(
                                             f"Unitário: {format_brl(prod.preco)}",
                                             size=12,
-                                            color=ft.Colors.GREY_600,
+                                            color=ft.Colors.GREY_800,
                                         ),
                                     ],
                                 ),

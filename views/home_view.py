@@ -133,7 +133,7 @@ def build_home_view(
                         ft.Text(
                             "Você pode carregar um cardápio de exemplo completo com fotos agora ou cadastrar manualmente em Gerenciar.",
                             text_align=ft.TextAlign.CENTER,
-                            color=ft.Colors.GREY_700,
+                            color=ft.Colors.GREY_800,
                         ),
                         ft.Row(
                             alignment=ft.MainAxisAlignment.CENTER,
@@ -164,7 +164,7 @@ def build_home_view(
                 alignment=ft.Alignment.CENTER,
                 content=ft.Text(
                     "Nenhum produto encontrado para este filtro.",
-                    color=ft.Colors.GREY_600,
+                    color=ft.Colors.GREY_800,
                     size=15,
                 ),
             )
@@ -259,7 +259,7 @@ def build_home_view(
                                     ft.Text(
                                         prod.descricao or "Sem descrição informada.",
                                         size=13,
-                                        color=ft.Colors.GREY_700,
+                                        color=ft.Colors.GREY_800,
                                         max_lines=2,
                                     ),
                                     ft.Divider(height=8),

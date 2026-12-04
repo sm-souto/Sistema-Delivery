@@ -174,7 +174,7 @@ def build_login_view(
         ft.Text(
             "Faça login ou crie sua conta para pedir e gerenciar seu cardápio.",
             size=13,
-            color=ft.Colors.GREY_600,
+            color=ft.Colors.GREY_800,
             text_align=ft.TextAlign.CENTER,
         ),
     ]
