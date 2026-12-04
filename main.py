@@ -276,12 +276,18 @@ def _resolve_view() -> ft.AppView | None:
     return mapping.get(raw, ft.AppView.WEB_BROWSER)
 
 
+def _resolve_host() -> str:
+    env_host = os.environ.get("HOST", "").strip()
+    return env_host or "127.0.0.1"
+
+
 if __name__ == "__main__":
+    host = _resolve_host()
     porta = _resolve_port(8080)
     ft.run(
         main,
         view=_resolve_view(),
-        host="0.0.0.0",
+        host=host,
         port=porta,
         assets_dir=_ASSETS_DIR,
     )
