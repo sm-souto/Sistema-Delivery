@@ -1,5 +1,6 @@
 import os
 import socket
+from pathlib import Path
 import flet as ft
 
 from controllers.auth_controller import AuthController
@@ -12,6 +13,8 @@ from views.home_view import build_home_view
 from views.login_view import build_login_view
 from views.tracking_view import build_tracking_view
 from views.ui_helpers import show_feedback
+
+_ASSETS_DIR = str(Path(__file__).resolve().parent / "assets")
 
 
 def main(page: ft.Page) -> None:
@@ -46,29 +49,37 @@ def main(page: ft.Page) -> None:
     order_controller = OrderController(auth_controller)
     realtime_watcher = RealtimeOrderWatcher(interval_seconds=12)
 
+    page.on_disconnect = lambda e: realtime_watcher.stop()
+    page.on_close = lambda e: realtime_watcher.stop()
+
     current_tab = 0
     body_container = ft.Container(
-        expand=True,
-        padding=ft.Padding.symmetric(horizontal=20, vertical=16),
+        padding=ft.Padding.symmetric(horizontal=16, vertical=16),
     )
 
     cart_badge_text = ft.Text("0", size=12, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)
     user_label = ft.Text("", size=13, color=ft.Colors.WHITE)
 
-    def _update_header_state() -> None:
+    def _update_header_state(update_page: bool = True) -> None:
         if auth_controller.is_authenticated() and auth_controller.usuario_atual:
             user_label.value = f"Olá, {auth_controller.usuario_atual.nome}"
         else:
             user_label.value = ""
         cart_badge_text.value = str(cart_controller.get_total_count())
-        page.update()
+        if update_page:
+            page.update()
 
     def _handle_logout(e=None) -> None:
         realtime_watcher.stop()
+        order_controller.invalidate_cache()
         cart_controller.clear()
         auth_controller.logout()
         abrir_tela_login()
         show_feedback(page, "Você saiu da sua conta com segurança.")
+
+    def _on_products_changed(products) -> None:
+        if cart_controller.sync_with_products(products):
+            _update_header_state(update_page=False)
 
     def abrir_tela_login() -> None:
         """Exibe a tela inicial de Login/Cadastro limpando qualquer controle interno."""
@@ -104,7 +115,7 @@ def main(page: ft.Page) -> None:
                 auth_controller=auth_controller,
                 cart_controller=cart_controller,
                 order_controller=order_controller,
-                on_cart_changed=_update_header_state,
+                on_cart_changed=lambda: _update_header_state(update_page=True),
                 on_go_admin=lambda: _render_tab(3),
                 on_auth_required=abrir_tela_login,
             )
@@ -114,7 +125,7 @@ def main(page: ft.Page) -> None:
                 auth_controller=auth_controller,
                 cart_controller=cart_controller,
                 order_controller=order_controller,
-                on_cart_changed=_update_header_state,
+                on_cart_changed=lambda: _update_header_state(update_page=True),
                 on_order_created=lambda: _render_tab(2),
                 on_go_menu=lambda: _render_tab(0),
                 on_auth_required=abrir_tela_login,
@@ -137,10 +148,11 @@ def main(page: ft.Page) -> None:
                 auth_controller=auth_controller,
                 order_controller=order_controller,
                 on_auth_required=abrir_tela_login,
-                on_profile_updated=_update_header_state,
+                on_profile_updated=lambda: _update_header_state(update_page=True),
+                on_products_changed=_on_products_changed,
             )
 
-        _update_header_state()
+        _update_header_state(update_page=True)
 
     def abrir_tela_principal(tab_index: int = 0) -> None:
         """Verifica sessao autenticada antes de montar a navegacao principal."""
@@ -151,14 +163,27 @@ def main(page: ft.Page) -> None:
         page.controls.clear()
         page.scroll = ft.ScrollMode.AUTO
 
+        title_controls: list[ft.Control] = [
+            ft.Icon(ft.Icons.DELIVERY_DINING, color=ft.Colors.WHITE),
+            ft.Text("SaborExpress", color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
+        ]
+        if auth_controller.mode == "local":
+            title_controls.append(
+                ft.Container(
+                    padding=ft.Padding.symmetric(horizontal=8, vertical=2),
+                    bgcolor=ft.Colors.DEEP_ORANGE_800,
+                    border_radius=ft.BorderRadius.all(10),
+                    content=ft.Text(
+                        "Local",
+                        size=11,
+                        weight=ft.FontWeight.W_600,
+                        color=ft.Colors.WHITE,
+                    ),
+                )
+            )
+
         page.appbar = ft.AppBar(
-            title=ft.Row(
-                spacing=8,
-                controls=[
-                    ft.Icon(ft.Icons.DELIVERY_DINING, color=ft.Colors.WHITE),
-                    ft.Text("SaborExpress", color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
-                ],
-            ),
+            title=ft.Row(spacing=8, controls=title_controls),
             bgcolor=ft.Colors.DEEP_ORANGE_600,
             actions=[
                 ft.Container(
@@ -213,12 +238,14 @@ def main(page: ft.Page) -> None:
         )
 
         page.add(
-            ft.Container(
-                alignment=ft.Alignment.TOP_CENTER,
-                content=ft.Container(
-                    width=1100,
-                    content=body_container,
-                ),
+            ft.ResponsiveRow(
+                alignment=ft.MainAxisAlignment.CENTER,
+                controls=[
+                    ft.Container(
+                        col={"xs": 12, "lg": 11, "xl": 10},
+                        content=body_container,
+                    )
+                ],
             )
         )
         _render_tab(tab_index)
@@ -237,6 +264,24 @@ def _resolve_port(default_port: int = 8080) -> int:
     return default_port
 
 
+def _resolve_view() -> ft.AppView | None:
+    raw = os.environ.get("FLET_VIEW", "web_browser").strip().lower()
+    mapping: dict[str, ft.AppView | None] = {
+        "hidden": ft.AppView.FLET_APP_HIDDEN,
+        "app": ft.AppView.FLET_APP,
+        "web_browser": ft.AppView.WEB_BROWSER,
+        "headless": None,
+        "none": None,
+    }
+    return mapping.get(raw, ft.AppView.WEB_BROWSER)
+
+
 if __name__ == "__main__":
     porta = _resolve_port(8080)
-    ft.run(main, view=ft.AppView.WEB_BROWSER, host="0.0.0.0", port=porta)
+    ft.run(
+        main,
+        view=_resolve_view(),
+        host="0.0.0.0",
+        port=porta,
+        assets_dir=_ASSETS_DIR,
+    )

@@ -9,6 +9,7 @@ from models.product_model import (
     Product,
     format_brl,
     validate_category_data,
+    validate_image_url,
     validate_product_data,
 )
 from models.order_model import (
@@ -30,6 +31,7 @@ __all__ = [
     "Product",
     "format_brl",
     "validate_category_data",
+    "validate_image_url",
     "validate_product_data",
     "ORDER_STATUSES",
     "CartItem",

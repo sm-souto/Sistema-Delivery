@@ -5,7 +5,14 @@ from controllers.auth_controller import AuthController
 from controllers.cart_controller import CartController
 from controllers.order_controller import OrderController
 from models.product_model import format_brl
-from views.ui_helpers import show_confirm_dialog, show_feedback
+from services.media_service import resolve_product_image
+from views.ui_helpers import flat_card, product_image, show_confirm_dialog, show_feedback
+
+PAYMENT_METHODS: tuple[str, ...] = (
+    "PIX",
+    "Cartão na entrega",
+    "Dinheiro",
+)
 
 
 def build_cart_view(
@@ -28,15 +35,25 @@ def build_cart_view(
     )
 
     items_column = ft.Column(spacing=10)
-    total_text = ft.Text(format_brl(0.0), size=20, weight=ft.FontWeight.BOLD, color=ft.Colors.DEEP_ORANGE_700)
+    total_text = ft.Text(
+        format_brl(0.0),
+        size=20,
+        weight=ft.FontWeight.BOLD,
+        color=ft.Colors.DEEP_ORANGE_700,
+    )
     empty_state = ft.Container(visible=False)
-    checkout_card = ft.Card(elevation=2, visible=True)
+    checkout_card = flat_card(content=ft.Container(), padding=18, radius=12)
 
     endereco_field = ft.TextField(
         label="Endereço de entrega",
         hint_text="Rua, número, bairro e complemento",
         value=default_addr,
         prefix_icon=ft.Icons.LOCATION_ON,
+    )
+    pagamento_dropdown = ft.Dropdown(
+        label="Forma de pagamento",
+        value=PAYMENT_METHODS[0],
+        options=[ft.dropdown.Option(key=m, text=m) for m in PAYMENT_METHODS],
     )
     obs_field = ft.TextField(
         label="Observações (opcional)",
@@ -54,7 +71,7 @@ def build_cart_view(
         height=46,
     )
 
-    def _render_cart() -> None:
+    def _render_cart(update_ui: bool = True) -> None:
         if not auth_controller.is_authenticated():
             on_auth_required()
             return
@@ -65,32 +82,30 @@ def build_cart_view(
         if not items:
             empty_state.visible = True
             checkout_card.visible = False
-            empty_state.content = ft.Card(
-                content=ft.Container(
-                    padding=28,
-                    alignment=ft.Alignment.CENTER,
-                    content=ft.Column(
-                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                        spacing=12,
-                        controls=[
-                            ft.Icon(ft.Icons.SHOPPING_CART_OUTLINED, size=52, color=ft.Colors.GREY_400),
-                            ft.Text("Seu carrinho está vazio", size=18, weight=ft.FontWeight.BOLD),
-                            ft.Text(
-                                "Adicione itens do cardápio para fazer seu pedido.",
-                                color=ft.Colors.GREY_600,
-                            ),
-                            ft.Button(
-                                content="Ver Cardápio",
-                                icon=ft.Icons.RESTAURANT_MENU,
-                                bgcolor=ft.Colors.DEEP_ORANGE_600,
-                                color=ft.Colors.WHITE,
-                                on_click=lambda e: on_go_menu(),
-                            ),
-                        ],
-                    ),
-                )
+            empty_state.content = flat_card(
+                padding=28,
+                content=ft.Column(
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=12,
+                    controls=[
+                        ft.Icon(ft.Icons.SHOPPING_CART_OUTLINED, size=52, color=ft.Colors.GREY_400),
+                        ft.Text("Seu carrinho está vazio", size=18, weight=ft.FontWeight.BOLD),
+                        ft.Text(
+                            "Adicione itens do cardápio para fazer seu pedido.",
+                            color=ft.Colors.GREY_600,
+                        ),
+                        ft.Button(
+                            content="Ver Cardápio",
+                            icon=ft.Icons.RESTAURANT_MENU,
+                            bgcolor=ft.Colors.DEEP_ORANGE_600,
+                            color=ft.Colors.WHITE,
+                            on_click=lambda e: on_go_menu(),
+                        ),
+                    ],
+                ),
             )
-            page.update()
+            if update_ui:
+                page.update()
             return
 
         empty_state.visible = False
@@ -98,6 +113,7 @@ def build_cart_view(
 
         for item in items:
             prod = item.product
+            thumb_src = resolve_product_image(prod.nome, prod.categoria_nome, prod.imagem_url)
 
             def _make_qty_handler(pid: str, delta: int):
                 def _handler(e) -> None:
@@ -112,7 +128,7 @@ def build_cart_view(
                     if not ok:
                         show_feedback(page, msg, is_error=True)
                     on_cart_changed()
-                    _render_cart()
+                    _render_cart(update_ui=True)
 
                 return _handler
 
@@ -126,7 +142,7 @@ def build_cart_view(
                         ok, msg = cart_controller.remove_item(pid)
                         show_feedback(page, msg, is_error=not ok)
                         on_cart_changed()
-                        _render_cart()
+                        _render_cart(update_ui=True)
 
                     show_confirm_dialog(
                         page,
@@ -138,67 +154,81 @@ def build_cart_view(
 
                 return _handler
 
-            row_card = ft.Card(
-                elevation=1,
-                content=ft.Container(
-                    padding=14,
-                    bgcolor=ft.Colors.WHITE,
-                    border_radius=ft.BorderRadius.all(10),
-                    content=ft.Row(
-                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                        wrap=True,
-                        controls=[
-                            ft.Column(
-                                spacing=2,
-                                expand=True,
-                                controls=[
-                                    ft.Text(prod.nome, size=15, weight=ft.FontWeight.BOLD),
-                                    ft.Text(
-                                        f"Unitário: {format_brl(prod.preco)}",
-                                        size=12,
-                                        color=ft.Colors.GREY_600,
-                                    ),
-                                ],
-                            ),
-                            ft.Row(
-                                spacing=4,
-                                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                                controls=[
-                                    ft.IconButton(
-                                        icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
-                                        tooltip="Diminuir quantidade",
-                                        on_click=_make_qty_handler(prod.id, -1),
-                                    ),
-                                    ft.Text(str(item.quantidade), size=15, weight=ft.FontWeight.BOLD),
-                                    ft.IconButton(
-                                        icon=ft.Icons.ADD_CIRCLE_OUTLINE,
-                                        tooltip="Aumentar quantidade",
-                                        on_click=_make_qty_handler(prod.id, 1),
-                                    ),
-                                    ft.Container(width=10),
-                                    ft.Text(
-                                        format_brl(item.subtotal),
-                                        size=15,
-                                        weight=ft.FontWeight.BOLD,
-                                        color=ft.Colors.DEEP_ORANGE_700,
-                                    ),
-                                    ft.IconButton(
-                                        icon=ft.Icons.DELETE_OUTLINE,
-                                        icon_color=ft.Colors.RED_600,
-                                        tooltip="Remover item",
-                                        on_click=_make_remove_handler(prod.id, prod.nome),
-                                    ),
-                                ],
-                            ),
-                        ],
-                    ),
+            row_card = flat_card(
+                padding=12,
+                radius=10,
+                content=ft.ResponsiveRow(
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=10,
+                    run_spacing=8,
+                    controls=[
+                        ft.Row(
+                            col={"xs": 12, "md": 7},
+                            spacing=12,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                            controls=[
+                                product_image(
+                                    src=thumb_src,
+                                    width=56,
+                                    height=56,
+                                    cache_width=160,
+                                    cache_height=160,
+                                    border_radius=ft.BorderRadius.all(8),
+                                ),
+                                ft.Column(
+                                    spacing=2,
+                                    expand=True,
+                                    controls=[
+                                        ft.Text(prod.nome, size=15, weight=ft.FontWeight.BOLD),
+                                        ft.Text(
+                                            f"Unitário: {format_brl(prod.preco)}",
+                                            size=12,
+                                            color=ft.Colors.GREY_600,
+                                        ),
+                                    ],
+                                ),
+                            ],
+                        ),
+                        ft.Row(
+                            col={"xs": 12, "md": 5},
+                            alignment=ft.MainAxisAlignment.END,
+                            spacing=4,
+                            vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                            controls=[
+                                ft.IconButton(
+                                    icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                                    tooltip="Diminuir quantidade",
+                                    on_click=_make_qty_handler(prod.id, -1),
+                                ),
+                                ft.Text(str(item.quantidade), size=15, weight=ft.FontWeight.BOLD),
+                                ft.IconButton(
+                                    icon=ft.Icons.ADD_CIRCLE_OUTLINE,
+                                    tooltip="Aumentar quantidade",
+                                    on_click=_make_qty_handler(prod.id, 1),
+                                ),
+                                ft.Container(width=8),
+                                ft.Text(
+                                    format_brl(item.subtotal),
+                                    size=15,
+                                    weight=ft.FontWeight.BOLD,
+                                    color=ft.Colors.DEEP_ORANGE_700,
+                                ),
+                                ft.IconButton(
+                                    icon=ft.Icons.DELETE_OUTLINE,
+                                    icon_color=ft.Colors.RED_600,
+                                    tooltip="Remover item",
+                                    on_click=_make_remove_handler(prod.id, prod.nome),
+                                ),
+                            ],
+                        ),
+                    ],
                 ),
             )
             items_column.controls.append(row_card)
 
         total_text.value = format_brl(cart_controller.get_total())
-        page.update()
+        if update_ui:
+            page.update()
 
     def _handle_clear_cart(e=None) -> None:
         if not auth_controller.is_authenticated():
@@ -208,7 +238,7 @@ def build_cart_view(
         def _do_clear() -> None:
             cart_controller.clear()
             on_cart_changed()
-            _render_cart()
+            _render_cart(update_ui=True)
             show_feedback(page, "Carrinho esvaziado.")
 
         show_confirm_dialog(
@@ -226,59 +256,63 @@ def build_cart_view(
 
         checkout_btn.disabled = True
         page.update()
+        navigated = False
+
         try:
+            metodo = (pagamento_dropdown.value or PAYMENT_METHODS[0]).strip()
+            obs_usuario = (obs_field.value or "").strip()
+            obs_final = f"Pagamento: {metodo}" if not obs_usuario else f"Pagamento: {metodo} | {obs_usuario}"
+
             ok, msg = order_controller.create_order_from_cart(
                 cart_controller=cart_controller,
                 endereco_entrega=endereco_field.value or "",
-                observacoes=obs_field.value or "",
+                observacoes=obs_final,
             )
             show_feedback(page, msg, is_error=not ok)
             if ok:
+                navigated = True
                 on_cart_changed()
                 on_order_created()
                 return
         finally:
-            checkout_btn.disabled = False
-            page.update()
+            if not navigated:
+                checkout_btn.disabled = False
+                page.update()
 
     checkout_btn.on_click = _handle_checkout
 
-    checkout_card.content = ft.Container(
-        padding=18,
-        bgcolor=ft.Colors.WHITE,
-        border_radius=ft.BorderRadius.all(12),
-        content=ft.Column(
-            spacing=12,
-            controls=[
-                ft.Text("Dados da Entrega", size=17, weight=ft.FontWeight.BOLD),
-                endereco_field,
-                obs_field,
-                ft.Divider(height=10),
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    controls=[
-                        ft.Text("Total do Pedido:", size=17, weight=ft.FontWeight.W_600),
-                        total_text,
-                    ],
-                ),
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.END,
-                    wrap=True,
-                    spacing=10,
-                    controls=[
-                        ft.OutlinedButton(
-                            content="Limpar Carrinho",
-                            icon=ft.Icons.DELETE_SWEEP,
-                            on_click=_handle_clear_cart,
-                        ),
-                        checkout_btn,
-                    ],
-                ),
-            ],
-        ),
+    checkout_card.content = ft.Column(
+        spacing=12,
+        controls=[
+            ft.Text("Dados da Entrega e Pagamento", size=17, weight=ft.FontWeight.BOLD),
+            endereco_field,
+            pagamento_dropdown,
+            obs_field,
+            ft.Divider(height=10),
+            ft.Row(
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                controls=[
+                    ft.Text("Total do Pedido:", size=17, weight=ft.FontWeight.W_600),
+                    total_text,
+                ],
+            ),
+            ft.Row(
+                alignment=ft.MainAxisAlignment.END,
+                wrap=True,
+                spacing=10,
+                controls=[
+                    ft.OutlinedButton(
+                        content="Limpar Carrinho",
+                        icon=ft.Icons.DELETE_SWEEP,
+                        on_click=_handle_clear_cart,
+                    ),
+                    checkout_btn,
+                ],
+            ),
+        ],
     )
 
-    _render_cart()
+    _render_cart(update_ui=False)
 
     return ft.Column(
         spacing=16,

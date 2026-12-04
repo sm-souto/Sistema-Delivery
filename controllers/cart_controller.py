@@ -78,6 +78,38 @@ class CartController:
             return []
         return list(self._items.values())
 
+    def get_item_quantity(self, product_id: str) -> int:
+        """Retorna a quantidade de um produto especifico no carrinho."""
+        if not self._guard_session():
+            return 0
+        item = self._items.get(product_id)
+        return item.quantidade if item else 0
+
+    def sync_with_products(self, products: list[Product]) -> bool:
+        """Sincroniza precos/nomes/fotos do carrinho e remove itens indisponiveis ou excluidos."""
+        if not self._guard_session() or not self._items:
+            return False
+
+        prod_map = {p.id: p for p in products}
+        changed = False
+        for pid in list(self._items.keys()):
+            fresh = prod_map.get(pid)
+            if fresh is None or not fresh.disponivel:
+                del self._items[pid]
+                changed = True
+                continue
+            current_prod = self._items[pid].product
+            if (
+                current_prod.preco != fresh.preco
+                or current_prod.nome != fresh.nome
+                or current_prod.imagem_url != fresh.imagem_url
+                or current_prod.categoria_nome != fresh.categoria_nome
+            ):
+                self._items[pid].product = fresh
+                changed = True
+
+        return changed
+
     def get_total(self) -> float:
         """Calcula o valor total do carrinho."""
         if not self._guard_session():

@@ -2,7 +2,8 @@ from typing import Callable
 import flet as ft
 
 from controllers.auth_controller import AuthController
-from views.ui_helpers import show_feedback
+from services.media_service import HERO_BANNER_IMAGE
+from views.ui_helpers import flat_card, product_image, show_feedback
 
 
 def build_login_view(
@@ -10,8 +11,9 @@ def build_login_view(
     auth_controller: AuthController,
     on_login_success: Callable[[], None],
 ) -> ft.Control:
-    """Monta a tela inicial de Login e Cadastro utilizando Supabase Auth."""
+    """Monta a tela inicial de Login e Cadastro."""
     is_register_mode = False
+    is_local_mode = auth_controller.mode == "local"
 
     feedback_text = ft.Text("", color=ft.Colors.RED_700, size=13, visible=False)
 
@@ -48,17 +50,26 @@ def build_login_view(
         bgcolor=ft.Colors.DEEP_ORANGE_600,
         color=ft.Colors.WHITE,
         height=46,
-        width=float("inf"),
+        expand=True,
+    )
+
+    active_tab_style = ft.ButtonStyle(
+        bgcolor=ft.Colors.DEEP_ORANGE_600,
+        color=ft.Colors.WHITE,
+    )
+    inactive_tab_style = ft.ButtonStyle(
+        bgcolor=ft.Colors.GREY_200,
+        color=ft.Colors.GREY_800,
     )
 
     login_tab_btn = ft.Button(
         content="Entrar",
-        bgcolor=ft.Colors.DEEP_ORANGE_600,
-        color=ft.Colors.WHITE,
+        style=active_tab_style,
         expand=True,
     )
-    register_tab_btn = ft.OutlinedButton(
+    register_tab_btn = ft.Button(
         content="Criar Conta",
+        style=inactive_tab_style,
         expand=True,
     )
 
@@ -79,18 +90,13 @@ def build_login_view(
         if register:
             submit_btn.content = "Cadastrar e Entrar"
             submit_btn.icon = ft.Icons.PERSON_ADD
-            login_tab_btn.bgcolor = ft.Colors.GREY_200
-            login_tab_btn.color = ft.Colors.GREY_800
-            register_tab_btn.style = ft.ButtonStyle(
-                bgcolor=ft.Colors.DEEP_ORANGE_600,
-                color=ft.Colors.WHITE,
-            )
+            login_tab_btn.style = inactive_tab_style
+            register_tab_btn.style = active_tab_style
         else:
             submit_btn.content = "Entrar"
             submit_btn.icon = ft.Icons.LOGIN
-            login_tab_btn.bgcolor = ft.Colors.DEEP_ORANGE_600
-            login_tab_btn.color = ft.Colors.WHITE
-            register_tab_btn.style = None
+            login_tab_btn.style = active_tab_style
+            register_tab_btn.style = inactive_tab_style
 
         page.update()
 
@@ -98,6 +104,7 @@ def build_login_view(
         _set_feedback("")
         submit_btn.disabled = True
         page.update()
+        navigated = False
 
         try:
             if is_register_mode:
@@ -109,6 +116,7 @@ def build_login_view(
                     endereco=endereco_field.value or "",
                 )
                 if ok and auth_controller.is_authenticated():
+                    navigated = True
                     show_feedback(page, msg, is_error=False)
                     on_login_success()
                     return
@@ -123,6 +131,7 @@ def build_login_view(
                     password=password_field.value or "",
                 )
                 if ok and auth_controller.is_authenticated():
+                    navigated = True
                     show_feedback(page, msg, is_error=False)
                     on_login_success()
                     return
@@ -130,8 +139,17 @@ def build_login_view(
         except Exception:
             _set_feedback("Não foi possível concluir a operação no momento.", is_error=True)
         finally:
-            submit_btn.disabled = False
-            page.update()
+            if not navigated:
+                submit_btn.disabled = False
+                page.update()
+
+    def _handle_demo_login(e=None) -> None:
+        ok, msg = auth_controller.login_demo()
+        if ok and auth_controller.is_authenticated():
+            show_feedback(page, msg, is_error=False)
+            on_login_success()
+            return
+        _set_feedback(msg, is_error=True)
 
     login_tab_btn.on_click = lambda e: _switch_mode(False)
     register_tab_btn.on_click = lambda e: _switch_mode(True)
@@ -139,58 +157,101 @@ def build_login_view(
     email_field.on_submit = _handle_submit
     password_field.on_submit = _handle_submit
 
-    card = ft.Card(
-        elevation=4,
-        content=ft.Container(
-            width=430,
-            padding=28,
-            bgcolor=ft.Colors.WHITE,
-            border_radius=ft.BorderRadius.all(16),
-            content=ft.Column(
-                spacing=14,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                controls=[
-                    ft.Icon(
-                        ft.Icons.DELIVERY_DINING,
-                        size=52,
-                        color=ft.Colors.DEEP_ORANGE_600,
-                    ),
-                    ft.Text(
-                        "SaborExpress Delivery",
-                        size=24,
-                        weight=ft.FontWeight.BOLD,
-                        color=ft.Colors.GREY_900,
-                    ),
-                    ft.Text(
-                        "Faça login ou crie sua conta para pedir e gerenciar seu cardápio.",
-                        size=13,
-                        color=ft.Colors.GREY_600,
-                        text_align=ft.TextAlign.CENTER,
-                    ),
-                    ft.Row(
-                        spacing=10,
-                        controls=[login_tab_btn, register_tab_btn],
-                    ),
-                    nome_field,
-                    email_field,
-                    password_field,
-                    telefone_field,
-                    endereco_field,
-                    feedback_text,
-                    submit_btn,
-                ],
-            ),
+    header_controls: list[ft.Control] = [
+        ft.Row(
+            alignment=ft.MainAxisAlignment.CENTER,
+            spacing=8,
+            controls=[
+                ft.Icon(ft.Icons.DELIVERY_DINING, size=30, color=ft.Colors.DEEP_ORANGE_600),
+                ft.Text(
+                    "SaborExpress Delivery",
+                    size=22,
+                    weight=ft.FontWeight.BOLD,
+                    color=ft.Colors.GREY_900,
+                ),
+            ],
         ),
+        ft.Text(
+            "Faça login ou crie sua conta para pedir e gerenciar seu cardápio.",
+            size=13,
+            color=ft.Colors.GREY_600,
+            text_align=ft.TextAlign.CENTER,
+        ),
+    ]
+
+    if is_local_mode:
+        header_controls.append(
+            ft.Container(
+                padding=ft.Padding.symmetric(horizontal=10, vertical=4),
+                bgcolor=ft.Colors.AMBER_50,
+                border=ft.Border.all(1, ft.Colors.AMBER_200),
+                border_radius=ft.BorderRadius.all(12),
+                content=ft.Text(
+                    "Modo Local (Offline) • Banco SQLite integrado",
+                    size=11,
+                    weight=ft.FontWeight.W_600,
+                    color=ft.Colors.AMBER_900,
+                ),
+            )
+        )
+
+    body_controls: list[ft.Control] = [
+        *header_controls,
+        ft.Row(spacing=10, controls=[login_tab_btn, register_tab_btn]),
+        nome_field,
+        email_field,
+        password_field,
+        telefone_field,
+        endereco_field,
+        feedback_text,
+        ft.Row(controls=[submit_btn]),
+    ]
+
+    if is_local_mode:
+        body_controls.append(
+            ft.Row(
+                controls=[
+                    ft.OutlinedButton(
+                        content="Entrar na Conta Demo (1 clique)",
+                        icon=ft.Icons.FLASH_ON,
+                        expand=True,
+                        on_click=_handle_demo_login,
+                    )
+                ]
+            )
+        )
+
+    card_content = ft.Column(
+        spacing=0,
+        controls=[
+            product_image(
+                src=HERO_BANNER_IMAGE,
+                height=130,
+                width=430,
+                cache_width=640,
+                cache_height=240,
+                border_radius=ft.BorderRadius.only(top_left=16, top_right=16),
+            ),
+            ft.Container(
+                padding=24,
+                content=ft.Column(
+                    spacing=12,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    controls=body_controls,
+                ),
+            ),
+        ],
     )
 
+    card = flat_card(
+        content=card_content,
+        padding=0,
+        radius=16,
+    )
+    card.width = 430
+
     return ft.Container(
-        expand=True,
         alignment=ft.Alignment.CENTER,
-        padding=20,
-        content=ft.Column(
-            alignment=ft.MainAxisAlignment.CENTER,
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            scroll=ft.ScrollMode.AUTO,
-            controls=[card],
-        ),
+        padding=ft.Padding.symmetric(horizontal=16, vertical=28),
+        content=card,
     )

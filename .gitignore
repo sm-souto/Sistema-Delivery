@@ -24,6 +24,10 @@ yarn-error.log*
 .cache/
 .pytest_cache/
 
+# Banco local SQLite
+data/
+*.db
+
 # Sistemas operacionais
 .DS_Store
 Thumbs.db

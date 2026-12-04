@@ -36,6 +36,7 @@ class Product:
     disponivel: bool = True
     criado_em: str = ""
     categoria_nome: str = ""
+    imagem_url: str = ""
 
     @classmethod
     def from_dict(cls, data: dict, category_map: dict[str, str] | None = None) -> "Product":
@@ -56,6 +57,7 @@ class Product:
             disponivel=bool(data.get("disponivel", True)),
             criado_em=str(data.get("criado_em", "") or ""),
             categoria_nome=cat_nome,
+            imagem_url=str(data.get("imagem_url", "") or "").strip(),
         )
 
 
@@ -94,9 +96,17 @@ def validate_product_data(
     if not cat_limpa:
         return False, "Selecione uma categoria válida para o produto.", None
 
-    preco_normalizado = (preco_texto or "").strip().replace("R$", "").replace(" ", "").replace(",", ".")
+    preco_normalizado = (preco_texto or "").strip().replace("R$", "").replace(" ", "")
     if not preco_normalizado:
         return False, "Informe o preço do produto.", None
+
+    if "," in preco_normalizado and "." in preco_normalizado:
+        if preco_normalizado.rfind(",") > preco_normalizado.rfind("."):
+            preco_normalizado = preco_normalizado.replace(".", "").replace(",", ".")
+        else:
+            preco_normalizado = preco_normalizado.replace(",", "")
+    elif "," in preco_normalizado:
+        preco_normalizado = preco_normalizado.replace(",", ".")
 
     try:
         preco = round(float(preco_normalizado), 2)
@@ -107,3 +117,21 @@ def validate_product_data(
         return False, "O preço deve ser maior que R$ 0,00 e no máximo R$ 10.000,00.", None
 
     return True, "", preco
+
+
+def validate_image_url(url: str) -> tuple[bool, str]:
+    """Valida URL externa ou caminho de imagem local em /images/."""
+    clean = (url or "").strip()
+    if not clean:
+        return True, ""
+    if len(clean) > 500:
+        return False, "O endereço da imagem deve ter no máximo 500 caracteres."
+    if clean.startswith("/images/"):
+        if ".." in clean or " " in clean:
+            return False, "Caminho de imagem local inválido."
+        return True, clean
+    if clean.startswith("https://") or clean.startswith("http://"):
+        if " " in clean:
+            return False, "A URL da imagem não pode conter espaços."
+        return True, clean
+    return False, "Informe uma URL válida (http://, https://) ou selecione uma foto da galeria."
