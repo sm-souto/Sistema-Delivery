@@ -1,5 +1,10 @@
+from __future__ import annotations
+
 import logging
-from supabase import Client
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from supabase import Client
 
 from models.user_model import (
     UserProfile,

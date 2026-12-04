@@ -1,12 +1,21 @@
+from __future__ import annotations
+
+import importlib.util
 import os
 from pathlib import Path
-from dotenv import load_dotenv
-from supabase import Client, create_client
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from supabase import Client
 
 _ROOT_ENV = Path(__file__).resolve().parent.parent / ".env"
 
 
 def _load_env_files() -> None:
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
     if _ROOT_ENV.exists():
         load_dotenv(dotenv_path=_ROOT_ENV, override=False)
     load_dotenv(override=False)
@@ -35,7 +44,9 @@ def get_supabase_config() -> tuple[str, str]:
 
 
 def is_supabase_configured() -> bool:
-    """Verifica sem lancar excecao se as variaveis publicas do Supabase sao validas."""
+    """Verifica sem lancar excecao se o pacote e as variaveis do Supabase estao disponiveis."""
+    if importlib.util.find_spec("supabase") is None:
+        return False
     try:
         get_supabase_config()
         return True
@@ -45,5 +56,7 @@ def is_supabase_configured() -> bool:
 
 def create_supabase_client() -> Client:
     """Cria uma nova instancia isolada do cliente Supabase para a sessao atual."""
+    from supabase import create_client
+
     url, key = get_supabase_config()
     return create_client(url, key)
