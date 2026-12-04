@@ -285,12 +285,10 @@ def _resolve_host() -> str:
 
 
 if __name__ == "__main__":
-    host = _resolve_host()
-    porta = _resolve_port(8080)
-    ft.run(
-        main,
-        view=_resolve_view(),
-        host=host,
-        port=porta,
-        assets_dir=_ASSETS_DIR,
+    port = int(os.environ.get("PORT", 8550))
+    ft.app(
+        target=main,
+        view=ft.AppView.WEB_BROWSER,
+        host="0.0.0.0",
+        port=port
     )
