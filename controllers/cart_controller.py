@@ -4,8 +4,6 @@ from models.product_model import Product
 
 
 class CartController:
-    """Gerencia os itens do carrinho da sessao autenticada."""
-
     def __init__(self, auth_controller: AuthController) -> None:
         self._auth = auth_controller
         self._items: dict[str, CartItem] = {}
@@ -17,7 +15,6 @@ class CartController:
         return True
 
     def add_item(self, product: Product, quantidade: int = 1) -> tuple[bool, str]:
-        """Adiciona um produto ao carrinho validando sessao, disponibilidade e quantidade."""
         if not self._guard_session():
             return False, "Faça login para adicionar itens ao carrinho."
 
@@ -40,7 +37,6 @@ class CartController:
         return True, f"'{product.nome}' adicionado ao carrinho!"
 
     def update_quantity(self, product_id: str, new_qty: int) -> tuple[bool, str]:
-        """Atualiza a quantidade de um item no carrinho (remove se <= 0)."""
         if not self._guard_session():
             return False, "Faça login para alterar o carrinho."
 
@@ -59,7 +55,6 @@ class CartController:
         return True, "Quantidade atualizada."
 
     def remove_item(self, product_id: str) -> tuple[bool, str]:
-        """Remove um item especifico do carrinho."""
         if not self._guard_session():
             return False, "Faça login para alterar o carrinho."
 
@@ -69,24 +64,20 @@ class CartController:
         return False, "Item não encontrado no carrinho."
 
     def clear(self) -> None:
-        """Limpa todos os itens do carrinho."""
         self._items.clear()
 
     def get_items(self) -> list[CartItem]:
-        """Retorna os itens atuais do carrinho."""
         if not self._guard_session():
             return []
         return list(self._items.values())
 
     def get_item_quantity(self, product_id: str) -> int:
-        """Retorna a quantidade de um produto especifico no carrinho."""
         if not self._guard_session():
             return 0
         item = self._items.get(product_id)
         return item.quantidade if item else 0
 
     def sync_with_products(self, products: list[Product]) -> bool:
-        """Sincroniza precos/nomes/fotos do carrinho e remove itens indisponiveis ou excluidos."""
         if not self._guard_session() or not self._items:
             return False
 
@@ -111,13 +102,11 @@ class CartController:
         return changed
 
     def get_total(self) -> float:
-        """Calcula o valor total do carrinho."""
         if not self._guard_session():
             return 0.0
         return round(sum(item.subtotal for item in self._items.values()), 2)
 
     def get_total_count(self) -> int:
-        """Retorna a soma das quantidades no carrinho."""
         if not self._guard_session():
             return 0
         return sum(item.quantidade for item in self._items.values())

@@ -25,7 +25,6 @@ def build_cart_view(
     on_go_menu: Callable[[], None],
     on_auth_required: Callable[[], None],
 ) -> ft.Control:
-    """Monta a tela do carrinho de compras e finalizacao do pedido."""
     if not auth_controller.is_authenticated():
         on_auth_required()
         return ft.Container()

@@ -20,7 +20,6 @@ def build_tracking_view(
     order_controller: OrderController,
     on_auth_required: Callable[[], None],
 ) -> tuple[ft.Control, Callable[[], None]]:
-    """Monta a tela de acompanhamento de pedidos e retorna (view, refresh_callback)."""
     if not auth_controller.is_authenticated():
         on_auth_required()
         return ft.Container(), lambda: None

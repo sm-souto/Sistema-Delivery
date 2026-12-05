@@ -11,7 +11,6 @@ def build_login_view(
     auth_controller: AuthController,
     on_login_success: Callable[[], None],
 ) -> ft.Control:
-    """Monta a tela inicial de Login e Cadastro."""
     is_register_mode = False
     is_local_mode = auth_controller.mode == "local"
 

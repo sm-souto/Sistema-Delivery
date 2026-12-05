@@ -28,8 +28,6 @@ def _is_missing_imagem_url_error(exc: Exception) -> bool:
 
 
 class OrderController:
-    """Controller principal de Delivery: CRUD de categorias, produtos e pedidos."""
-
     def __init__(self, auth_controller: AuthController, cache_ttl_seconds: float = 20.0) -> None:
         self._auth = auth_controller
         self._cache_ttl = max(0.0, cache_ttl_seconds)
@@ -38,7 +36,6 @@ class OrderController:
         self._prod_cache: dict[str, tuple[float, list[Product]]] = {}
 
     def invalidate_cache(self) -> None:
-        """Limpa o cache em memoria de categorias e produtos."""
         self._cat_cache.clear()
         self._prod_cache.clear()
 
@@ -49,7 +46,6 @@ class OrderController:
         return (time.monotonic() - ts) < self._cache_ttl
 
     def list_categories(self, force_refresh: bool = False) -> tuple[bool, str, list[Category]]:
-        """Lista todas as categorias do usuario autenticado (com cache curto)."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar.", []
 
@@ -82,7 +78,6 @@ class OrderController:
             return False, "Não foi possível carregar as categorias no momento.", []
 
     def create_category(self, nome: str, descricao: str = "") -> tuple[bool, str]:
-        """Cria uma nova categoria vinculada ao usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -110,7 +105,6 @@ class OrderController:
             return False, "Não foi possível salvar a categoria no momento. Tente novamente."
 
     def update_category(self, category_id: str, nome: str, descricao: str = "") -> tuple[bool, str]:
-        """Edita uma categoria existente do usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -142,7 +136,6 @@ class OrderController:
             return False, "Não foi possível atualizar a categoria no momento."
 
     def delete_category(self, category_id: str) -> tuple[bool, str]:
-        """Exclui uma categoria do usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -176,7 +169,6 @@ class OrderController:
         categories: list[Category] | None = None,
         force_refresh: bool = False,
     ) -> tuple[bool, str, list[Product]]:
-        """Lista os produtos do usuario autenticado com o nome da categoria."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar.", []
 
@@ -229,7 +221,6 @@ class OrderController:
         disponivel: bool = True,
         imagem_url: str = "",
     ) -> tuple[bool, str]:
-        """Cadastra um novo produto vinculado a uma categoria e ao usuario."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -292,7 +283,6 @@ class OrderController:
         disponivel: bool,
         imagem_url: str = "",
     ) -> tuple[bool, str]:
-        """Atualiza um produto existente do usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -353,7 +343,6 @@ class OrderController:
             return False, "Não foi possível atualizar o produto no momento."
 
     def delete_product(self, product_id: str) -> tuple[bool, str]:
-        """Exclui um produto do usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -382,7 +371,6 @@ class OrderController:
             return False, "Não foi possível excluir o produto no momento."
 
     def seed_sample_menu(self) -> tuple[bool, str]:
-        """Popula categorias e produtos iniciais com fotos para testar rapidamente."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -517,7 +505,6 @@ class OrderController:
         endereco_entrega: str,
         observacoes: str = "",
     ) -> tuple[bool, str]:
-        """Cria um pedido e seus itens a partir do carrinho, validando precos no banco."""
         if not self._auth.is_authenticated():
             return False, "Faça login para finalizar seu pedido."
 
@@ -631,7 +618,6 @@ class OrderController:
             return False, "Não foi possível finalizar o pedido no momento. Tente novamente."
 
     def list_orders(self, limit: int = 50) -> tuple[bool, str, list[Order]]:
-        """Lista os pedidos mais recentes do usuario autenticado com seus respectivos itens."""
         if not self._auth.is_authenticated():
             return False, "Faça login para visualizar seus pedidos.", []
 
@@ -682,7 +668,6 @@ class OrderController:
             return False, "Não foi possível carregar seus pedidos no momento.", []
 
     def update_order_status(self, order_id: str, new_status: str) -> tuple[bool, str]:
-        """Atualiza o status de um pedido do usuario autenticado."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 
@@ -709,7 +694,6 @@ class OrderController:
             return False, "Não foi possível atualizar o status do pedido no momento."
 
     def delete_order(self, order_id: str) -> tuple[bool, str]:
-        """Exclui um pedido do usuario autenticado (itens removidos em cascata)."""
         if not self._auth.is_authenticated():
             return False, "Faça login para continuar."
 

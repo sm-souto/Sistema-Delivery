@@ -22,7 +22,6 @@ def _load_env_files() -> None:
 
 
 def get_supabase_config() -> tuple[str, str]:
-    """Carrega e valida as credenciais publicas do Supabase via variaveis de ambiente."""
     _load_env_files()
 
     supabase_url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
@@ -44,7 +43,6 @@ def get_supabase_config() -> tuple[str, str]:
 
 
 def is_supabase_configured() -> bool:
-    """Verifica sem lancar excecao se o pacote e as variaveis do Supabase estao disponiveis."""
     if importlib.util.find_spec("supabase") is None:
         return False
     try:
@@ -55,7 +53,6 @@ def is_supabase_configured() -> bool:
 
 
 def create_supabase_client() -> Client:
-    """Cria uma nova instancia isolada do cliente Supabase para a sessao atual."""
     from supabase import create_client
 
     url, key = get_supabase_config()

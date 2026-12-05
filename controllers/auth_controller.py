@@ -19,8 +19,6 @@ logger = logging.getLogger(__name__)
 
 
 class AuthController:
-    """Gerencia autenticacao (Supabase Auth ou SQLite local), sessao e perfil."""
-
     def __init__(self, local_db: LocalDatabase | None = None) -> None:
         self.usuario_atual: UserProfile | None = None
         if local_db is not None:
@@ -37,11 +35,9 @@ class AuthController:
             self.client = None
 
     def is_authenticated(self) -> bool:
-        """Verifica se ha um usuario autenticado valido na sessao."""
         return self.usuario_atual is not None and bool(self.usuario_atual.user_id)
 
     def require_auth(self) -> str:
-        """Retorna o user_id autenticado ou lanca PermissionError."""
         if not self.is_authenticated() or self.usuario_atual is None:
             raise PermissionError("Usuário não autenticado.")
         return self.usuario_atual.user_id
@@ -54,7 +50,6 @@ class AuthController:
         fallback_telefone: str = "",
         fallback_endereco: str = "",
     ) -> UserProfile:
-        """Carrega o perfil do usuario em public.perfis ou cria caso ainda nao exista."""
         assert self.client is not None
         response = (
             self.client.table("perfis")
@@ -92,7 +87,6 @@ class AuthController:
         )
 
     def login(self, email: str, password: str) -> tuple[bool, str]:
-        """Autentica o usuario no modo ativo (Supabase ou local)."""
         ok_email, email_result = validate_email(email)
         if not ok_email or not password:
             return False, "E-mail ou senha inválidos."
@@ -141,7 +135,6 @@ class AuthController:
             return False, "Não foi possível carregar seu perfil no momento. Tente novamente."
 
     def login_demo(self) -> tuple[bool, str]:
-        """Autentica rapidamente na conta demo quando em modo local."""
         if self.mode != "local" or self.local_db is None:
             return False, "Acesso demo disponível apenas no modo local."
         try:
@@ -162,7 +155,6 @@ class AuthController:
         telefone: str = "",
         endereco: str = "",
     ) -> tuple[bool, str]:
-        """Cria uma nova conta e registra o perfil do usuario."""
         ok_profile, msg_profile = validate_profile_data(nome, telefone, endereco)
         if not ok_profile:
             return False, msg_profile
@@ -242,7 +234,6 @@ class AuthController:
             return False, "Conta criada, mas não foi possível inicializar seu perfil. Faça login novamente."
 
     def update_profile(self, nome: str, telefone: str, endereco: str) -> tuple[bool, str]:
-        """Atualiza os dados do perfil do usuario autenticado."""
         if not self.is_authenticated() or self.usuario_atual is None:
             return False, "Faça login para editar o perfil."
 
@@ -294,7 +285,6 @@ class AuthController:
             return False, "Não foi possível atualizar o perfil no momento. Tente novamente."
 
     def logout(self) -> tuple[bool, str]:
-        """Encerra a sessao atual e limpa os dados da memoria."""
         if self.mode == "local":
             self.usuario_atual = None
             return True, "Sessão encerrada com sucesso."

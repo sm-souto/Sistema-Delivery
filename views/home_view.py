@@ -18,7 +18,6 @@ def build_home_view(
     on_go_admin: Callable[[], None],
     on_auth_required: Callable[[], None],
 ) -> ft.Control:
-    """Monta a tela principal do cardapio com fotos e filtragem instantanea em memoria."""
     if not auth_controller.is_authenticated():
         on_auth_required()
         return ft.Container()

@@ -31,7 +31,6 @@ def build_admin_view(
     on_profile_updated: Callable[[], None],
     on_products_changed: Callable[[list[Product]], None] | None = None,
 ) -> ft.Control:
-    """Monta a area de gerenciamento (KPIs, CRUD completo das tabelas e perfil)."""
     if not auth_controller.is_authenticated():
         on_auth_required()
         return ft.Container()

@@ -4,7 +4,6 @@ import flet as ft
 
 
 def show_feedback(page: ft.Page, message: str, is_error: bool = False) -> None:
-    """Exibe uma notificacao amigavel ao usuario via SnackBar sem acumular dialogs."""
     dialogs_container = getattr(page, "_dialogs", None)
     if dialogs_container is not None:
         for dlg in list(getattr(dialogs_container, "controls", [])):
@@ -27,8 +26,6 @@ def show_confirm_dialog(
     confirm_label: str = "Excluir",
     danger: bool = True,
 ) -> None:
-    """Abre um dialogo de confirmacao antes de executar uma acao destrutiva."""
-
     def _close(e=None) -> None:
         page.pop_dialog()
 
@@ -71,7 +68,6 @@ _PROGRESS_STEPS: tuple[str, ...] = (
 
 
 def status_badge(status: str) -> ft.Container:
-    """Retorna um selo colorido para o status do pedido."""
     bg, fg = _STATUS_STYLES.get(status, (ft.Colors.GREY_200, ft.Colors.GREY_800))
     return ft.Container(
         content=ft.Text(status, size=12, weight=ft.FontWeight.W_600, color=fg),
@@ -82,7 +78,6 @@ def status_badge(status: str) -> ft.Container:
 
 
 def order_progress_bar(status: str) -> ft.Control:
-    """Exibe uma barra visual leve com o andamento do pedido."""
     if status == "Cancelado":
         return ft.Container(
             padding=ft.Padding.symmetric(horizontal=10, vertical=6),
@@ -137,7 +132,6 @@ def flat_card(
     col: dict | int | float | None = None,
     margin: int | ft.Margin | None = None,
 ) -> ft.Container:
-    """Container leve sem sombras pesadas, otimizado para renderizacao rapida."""
     kwargs: dict[str, object] = {
         "content": content,
         "padding": padding,
@@ -160,7 +154,6 @@ def product_image(
     cache_width: int = 480,
     cache_height: int = 320,
 ) -> ft.Image:
-    """Cria componente de imagem otimizado com cache e fallback visual."""
     placeholder = ft.Container(
         height=height,
         width=width,
@@ -183,7 +176,6 @@ def product_image(
 
 
 def format_timestamp(iso_str: str) -> str:
-    """Formata timestamp ISO do banco para horario local (DD/MM/AAAA às HH:MM)."""
     if not iso_str:
         return ""
     try:

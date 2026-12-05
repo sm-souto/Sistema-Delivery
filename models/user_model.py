@@ -6,8 +6,6 @@ _EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 @dataclass
 class UserProfile:
-    """Representa o perfil autenticado na tabela public.perfis."""
-
     id: str
     user_id: str
     email: str
@@ -30,7 +28,6 @@ class UserProfile:
 
 
 def validate_email(email: str) -> tuple[bool, str]:
-    """Valida formato e tamanho do e-mail informado."""
     clean = (email or "").strip()
     if not clean:
         return False, "Informe o seu e-mail."
@@ -40,7 +37,6 @@ def validate_email(email: str) -> tuple[bool, str]:
 
 
 def validate_password(password: str) -> tuple[bool, str]:
-    """Valida requisitos minimos e maximos de senha para cadastro."""
     if not password:
         return False, "Informe a sua senha."
     if len(password) < 6 or len(password) > 128:
@@ -49,7 +45,6 @@ def validate_password(password: str) -> tuple[bool, str]:
 
 
 def validate_profile_data(nome: str, telefone: str, endereco: str) -> tuple[bool, str]:
-    """Valida os campos do perfil do usuario antes de salvar no banco."""
     nome_limpo = (nome or "").strip()
     tel_limpo = (telefone or "").strip()
     end_limpo = (endereco or "").strip()

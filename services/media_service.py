@@ -17,7 +17,6 @@ GALLERY_IMAGES: list[tuple[str, str]] = [
 
 
 def _normalize_text(text: str) -> str:
-    """Remove acentos e converte texto para minusculas para comparacao leve."""
     normalized = unicodedata.normalize("NFKD", (text or "").strip().lower())
     return "".join(ch for ch in normalized if not unicodedata.combining(ch))
 
@@ -35,7 +34,6 @@ _KEYWORD_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
 
 
 def resolve_product_image(nome: str, categoria_nome: str = "", imagem_url: str = "") -> str:
-    """Retorna a URL de foto configurada ou resolve automaticamente pelo nome/categoria."""
     custom = (imagem_url or "").strip()
     if custom and (
         custom.startswith("https://")

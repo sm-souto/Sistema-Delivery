@@ -18,12 +18,9 @@ _ASSETS_DIR = str(Path(__file__).resolve().parent / "assets")
 
 
 def main(page: ft.Page) -> None:
-    """Ponto de entrada da aplicacao Flet em arquitetura MVC."""
     page.title = "SaborExpress Delivery"
     page.bgcolor = ft.Colors.GREY_100
     page.padding = 0
-    # Forca o tema claro: no modo escuro do Windows os textos sem cor definida
-    # ficavam claros (quase invisiveis) sobre os cards brancos.
     page.theme_mode = ft.ThemeMode.LIGHT
     page.theme = ft.Theme(
         color_scheme_seed=ft.Colors.DEEP_ORANGE,
@@ -85,7 +82,6 @@ def main(page: ft.Page) -> None:
             _update_header_state(update_page=False)
 
     def abrir_tela_login() -> None:
-        """Exibe a tela inicial de Login/Cadastro limpando qualquer controle interno."""
         realtime_watcher.stop()
         page.appbar = None
         page.navigation_bar = None
@@ -158,7 +154,6 @@ def main(page: ft.Page) -> None:
         _update_header_state(update_page=True)
 
     def abrir_tela_principal(tab_index: int = 0) -> None:
-        """Verifica sessao autenticada antes de montar a navegacao principal."""
         if not auth_controller.is_authenticated():
             abrir_tela_login()
             return

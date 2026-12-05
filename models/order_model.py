@@ -12,8 +12,6 @@ ORDER_STATUSES: tuple[str, ...] = (
 
 @dataclass
 class CartItem:
-    """Item mantido no carrinho da sessao atual."""
-
     product: Product
     quantidade: int = 1
 
@@ -24,8 +22,6 @@ class CartItem:
 
 @dataclass
 class OrderItem:
-    """Item persistido na tabela public.itens_pedido."""
-
     id: str
     pedido_id: str
     produto_id: str
@@ -51,8 +47,6 @@ class OrderItem:
 
 @dataclass
 class Order:
-    """Representa um pedido na tabela public.pedidos."""
-
     id: str
     user_id: str
     perfil_id: str | None
@@ -79,7 +73,6 @@ class Order:
 
 
 def validate_quantity(qty_value: object) -> tuple[bool, str, int | None]:
-    """Valida quantidade inteira entre 1 e 100."""
     try:
         qty = int(str(qty_value).strip())
     except (ValueError, TypeError):
@@ -92,7 +85,6 @@ def validate_quantity(qty_value: object) -> tuple[bool, str, int | None]:
 
 
 def validate_order_data(endereco_entrega: str, observacoes: str) -> tuple[bool, str]:
-    """Valida endereco e observacoes antes de finalizar um pedido."""
     endereco_limpo = (endereco_entrega or "").strip()
     obs_limpa = (observacoes or "").strip()
 
@@ -104,7 +96,6 @@ def validate_order_data(endereco_entrega: str, observacoes: str) -> tuple[bool, 
 
 
 def validate_order_status(status: str) -> tuple[bool, str]:
-    """Garante que o status pertence a lista permitida do sistema."""
     status_limpo = (status or "").strip()
     if status_limpo not in ORDER_STATUSES:
         return False, "Status de pedido inválido."

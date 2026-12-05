@@ -4,8 +4,6 @@ from dataclasses import dataclass
 
 @dataclass
 class Category:
-    """Representa uma categoria de produtos na tabela public.categorias."""
-
     id: str
     user_id: str
     nome: str
@@ -25,8 +23,6 @@ class Category:
 
 @dataclass
 class Product:
-    """Representa um item do cardapio na tabela public.produtos."""
-
     id: str
     user_id: str
     categoria_id: str
@@ -62,12 +58,10 @@ class Product:
 
 
 def format_brl(value: float) -> str:
-    """Formata um valor numerico no padrao monetario brasileiro."""
     return f"R$ {value:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
 def validate_category_data(nome: str, descricao: str) -> tuple[bool, str]:
-    """Valida dados de categoria antes de gravar no Supabase."""
     nome_limpo = (nome or "").strip()
     desc_limpa = (descricao or "").strip()
 
@@ -84,7 +78,6 @@ def validate_product_data(
     preco_texto: str,
     categoria_id: str,
 ) -> tuple[bool, str, float | None]:
-    """Valida os campos de um produto do cardapio antes de enviar ao Supabase."""
     nome_limpo = (nome or "").strip()
     desc_limpa = (descricao or "").strip()
     cat_limpa = (categoria_id or "").strip()
@@ -120,7 +113,6 @@ def validate_product_data(
 
 
 def validate_image_url(url: str) -> tuple[bool, str]:
-    """Valida URL externa ou caminho de imagem local em /images/."""
     clean = (url or "").strip()
     if not clean:
         return True, ""

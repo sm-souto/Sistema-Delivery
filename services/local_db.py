@@ -33,8 +33,6 @@ def _verify_password(password: str, stored_hash: str) -> bool:
 
 
 class LocalDatabase:
-    """Banco SQLite leve em disco para uso sem dependencias externas ou modo offline."""
-
     def __init__(self, db_path: str | Path | None = None) -> None:
         self._db_path = Path(db_path) if db_path else _DEFAULT_DB_PATH
         self._db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -183,7 +181,6 @@ class LocalDatabase:
             return {"user_id": user["id"], "email": user["email"], "perfil": dict(perfil)}
 
     def ensure_demo_account(self) -> dict:
-        """Garante a existencia da conta demo com perfil e cardapio de exemplo com fotos."""
         with self._lock:
             auth_data = self.authenticate_user(DEMO_EMAIL, DEMO_PASSWORD)
             if not auth_data:
@@ -212,7 +209,6 @@ class LocalDatabase:
             row = self._conn.execute("SELECT * FROM perfis WHERE user_id = ?", (user_id,)).fetchone()
             return dict(row) if row else None
 
-    # ---- Categorias ----
 
     def list_categories(self, user_id: str) -> list[dict]:
         with self._lock:
@@ -250,7 +246,6 @@ class LocalDatabase:
             )
             self._conn.commit()
 
-    # ---- Produtos ----
 
     def list_products(
         self,
@@ -447,7 +442,6 @@ class LocalDatabase:
             self._conn.commit()
             return True
 
-    # ---- Pedidos ----
 
     def create_order(
         self,
