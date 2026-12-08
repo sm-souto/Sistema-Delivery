@@ -2,11 +2,11 @@
 
 ![Banner SaborExpress Delivery](./assets/images/hero_banner.jpg)
 
-![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![Flet](https://img.shields.io/badge/Flet-Web%20%26%20Desktop-FF5722)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%2B%20Auth-3ECF8E?logo=supabase&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-Fallback%20Local-003B57?logo=sqlite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
+![Python](./assets/badges/python.svg)
+![Flet](./assets/badges/flet.svg)
+![Supabase](./assets/badges/supabase.svg)
+![SQLite](./assets/badges/sqlite.svg)
+![Docker](./assets/badges/docker.svg)
 
 Aplicação web responsiva de **Delivery e Gestão de Cardápio** desenvolvida em **Python** com **Flet**, organizada no padrão arquitetural **MVC (Model-View-Controller)** e equipada com persistência híbrida: conecta-se ao **Supabase (Auth + PostgreSQL)** em produção ou opera automaticamente em **Modo Local (SQLite integrado)** quando executada sem variáveis de ambiente.
 
@@ -47,6 +47,7 @@ O sistema separa responsabilidades em quatro camadas principais:
 ```text
 Sistema-Delivery/
 ├── assets/
+│   ├── badges/                  # Badges SVG com ícones do README
 │   └── images/                  # Fotos otimizadas do banner e dos produtos
 ├── controllers/
 │   ├── auth_controller.py       # Autenticação, sessão e perfil (Supabase / SQLite)
